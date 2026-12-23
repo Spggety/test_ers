@@ -1,4 +1,6 @@
-function normalize(value: string): string { return value.trim().toLocaleLowerCase('ru-RU').replace(/\s+/g, ' '); }
+function normalize(value: string): string {
+  return value.trim().toLocaleLowerCase("ru-RU").replace(/\s+/g, " ");
+}
 
 function isAtMostOneEditAway(left: string, right: string): boolean {
   const leftChars = Array.from(left);
@@ -11,10 +13,12 @@ function isAtMostOneEditAway(left: string, right: string): boolean {
       if (leftChars[index] !== rightChars[index]) mismatches.push(index);
     }
     if (mismatches.length <= 1) return true;
-    return mismatches.length === 2
-      && mismatches[1] === mismatches[0] + 1
-      && leftChars[mismatches[0]] === rightChars[mismatches[1]]
-      && leftChars[mismatches[1]] === rightChars[mismatches[0]];
+    return (
+      mismatches.length === 2 &&
+      mismatches[1] === mismatches[0] + 1 &&
+      leftChars[mismatches[0]] === rightChars[mismatches[1]] &&
+      leftChars[mismatches[1]] === rightChars[mismatches[0]]
+    );
   }
 
   const shorter = leftChars.length < rightChars.length ? leftChars : rightChars;
@@ -23,7 +27,11 @@ function isAtMostOneEditAway(left: string, right: string): boolean {
   let longIndex = 0;
   let skipped = false;
   while (shortIndex < shorter.length && longIndex < longer.length) {
-    if (shorter[shortIndex] === longer[longIndex]) { shortIndex += 1; longIndex += 1; continue; }
+    if (shorter[shortIndex] === longer[longIndex]) {
+      shortIndex += 1;
+      longIndex += 1;
+      continue;
+    }
     if (skipped) return false;
     skipped = true;
     longIndex += 1;
@@ -33,7 +41,10 @@ function isAtMostOneEditAway(left: string, right: string): boolean {
 
 const MIN_FUZZY_QUERY_LENGTH = 5;
 
-export function matchesEmployeeSearch(fullName: string, query: string): boolean {
+export function matchesEmployeeSearch(
+  fullName: string,
+  query: string,
+): boolean {
   const normalizedName = normalize(fullName);
   const normalizedQuery = normalize(query);
   if (!normalizedQuery) return false;
@@ -48,12 +59,24 @@ export function matchesEmployeeSearch(fullName: string, query: string): boolean 
   const candidates = new Set<string>();
   const words = normalizedName.split(/[\s-]+/).filter(Boolean);
   for (const word of words) {
-    for (let length = normalizedQuery.length - 1; length <= normalizedQuery.length + 1; length += 1) {
-      if (length > 0 && length <= word.length) candidates.add(word.slice(0, length));
+    for (
+      let length = normalizedQuery.length - 1;
+      length <= normalizedQuery.length + 1;
+      length += 1
+    ) {
+      if (length > 0 && length <= word.length)
+        candidates.add(word.slice(0, length));
     }
   }
-  for (let length = normalizedQuery.length - 1; length <= normalizedQuery.length + 1; length += 1) {
-    if (length > 0 && length <= normalizedName.length) candidates.add(normalizedName.slice(0, length));
+  for (
+    let length = normalizedQuery.length - 1;
+    length <= normalizedQuery.length + 1;
+    length += 1
+  ) {
+    if (length > 0 && length <= normalizedName.length)
+      candidates.add(normalizedName.slice(0, length));
   }
-  return [...candidates].some((candidate) => isAtMostOneEditAway(normalizedQuery, candidate));
+  return [...candidates].some((candidate) =>
+    isAtMostOneEditAway(normalizedQuery, candidate),
+  );
 }
